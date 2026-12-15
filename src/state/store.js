@@ -1,7 +1,8 @@
 import { supabase } from '../supabaseClient.js';
 
 const DEFAULT_PROFILE = {
-  display_name: '',
+  full_name: '',
+  email: '',
   wake_time: '07:00',
   sleep_time: '23:00',
   water_goal_ml: 2000,
@@ -84,21 +85,20 @@ export const store = {
     });
   },
 
-  async signUp(email, password, displayName) {
+  async signUp(email, password, fullName) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName || '' } },
+      options: { data: { full_name: fullName || '' } },
     });
     if (error) throw error;
     if (data.session?.user) {
       this.user = data.session.user;
-      if (displayName) {
-        await supabase.from('user_profiles').upsert({
-          user_id: data.session.user.id,
-          display_name: displayName,
-        });
-      }
+      await supabase.from('user_profiles').upsert({
+        id: data.session.user.id,
+        full_name: fullName || '',
+        email: data.session.user.email || email,
+      });
       await this.loadAll();
     }
     return data;
@@ -153,7 +153,7 @@ export const store = {
         subjectsRes,
         activitiesRes,
       ] = await Promise.all([
-        supabase.from('user_profiles').select('*').maybeSingle(),
+        supabase.from('user_profiles').select('*').eq('id', this.user.id).maybeSingle(),
         supabase.from('routine_entries').select('*').order('created_at', { ascending: false }),
         supabase.from('water_logs').select('*').order('consumed_at', { ascending: false }),
         supabase.from('custom_foods').select('*').order('name', { ascending: true }),
@@ -185,10 +185,15 @@ export const store = {
       if (firstErr) throw firstErr;
 
       if (!profileRes.data) {
-        const defaultName = this.user.user_metadata?.display_name || '';
+        const defaultName =
+          this.user.user_metadata?.full_name || this.user.user_metadata?.display_name || '';
         const { data: created } = await supabase
           .from('user_profiles')
-          .upsert({ user_id: this.user.id, display_name: defaultName })
+          .upsert({
+            id: this.user.id,
+            full_name: defaultName,
+            email: this.user.email || '',
+          })
           .select()
           .single();
         this.profile = { ...DEFAULT_PROFILE, ...(created || {}) };
@@ -217,7 +222,13 @@ export const store = {
 
   async saveProfile(patch) {
     if (!this.user) return;
-    const payload = { ...this.profile, ...patch, user_id: this.user.id, updated_at: new Date().toISOString() };
+    const payload = {
+      ...this.profile,
+      ...patch,
+      id: this.user.id,
+      email: this.profile.email || this.user.email || '',
+      updated_at: new Date().toISOString(),
+    };
     const { data, error } = await supabase.from('user_profiles').upsert(payload).select().single();
     if (error) throw error;
     this.profile = { ...DEFAULT_PROFILE, ...data };

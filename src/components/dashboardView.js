@@ -156,6 +156,10 @@ export function renderDashboardView(container, navigateTo) {
               <strong>${store.routineEntries.length} registros</strong>
             </div>
           </div>
+          <form id="dash-profile-form" class="dash-inline-water" style="margin-top: 12px;">
+            <input type="text" name="full_name" value="${escapeHtml(store.profile.full_name || '')}" placeholder="Seu nome completo" maxlength="120" required />
+            <button type="submit" class="btn-secondary btn-sm">Salvar nome</button>
+          </form>
         </article>
       </section>
 
@@ -368,6 +372,19 @@ export function renderDashboardView(container, navigateTo) {
       try {
         await store.insertRow('water_logs', 'waterLogs', { amount_ml, note: 'Painel inicial' });
         showToast(`+${amount_ml} ml de água registrados!`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    container.querySelector('#dash-profile-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const full_name = String(fd.get('full_name') || '').trim();
+      if (!full_name) return;
+      try {
+        await store.saveProfile({ full_name });
+        showToast('Nome do perfil atualizado!');
       } catch (err) {
         showToast(err.message, 'error');
       }

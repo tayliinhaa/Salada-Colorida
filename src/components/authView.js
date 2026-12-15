@@ -142,7 +142,7 @@ export function renderTopbarUser(slotEl) {
     slotEl.innerHTML = `<span class="topbar-note"><span class="online-dot"></span> seu espaço de bem-estar</span>`;
     return;
   }
-  const name = store.profile.display_name || store.user.email;
+  const name = store.profile.full_name || store.user.email;
   slotEl.innerHTML = `
     <div class="topbar-user">
       <span class="topbar-note"><span class="online-dot"></span> ${escapeHtml(name)}</span>
