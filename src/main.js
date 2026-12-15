@@ -1,6 +1,7 @@
 import './style.css';
 import { store } from './state/store.js';
 import { renderDashboardView } from './components/dashboardView.js';
+import { renderAvatarEditorView } from './components/avatarEditorView.js';
 import { renderHydrationView } from './components/hydrationView.js';
 import { renderNutritionView } from './components/nutritionView.js';
 import { renderWorkoutView } from './components/workoutView.js';
@@ -15,6 +16,7 @@ const topbarUserSlot = document.getElementById('topbar-user-slot');
 
 const ROUTES = {
   dashboard: renderDashboardView,
+  avatar: renderAvatarEditorView,
   hydration: renderHydrationView,
   nutrition: renderNutritionView,
   workout: renderWorkoutView,

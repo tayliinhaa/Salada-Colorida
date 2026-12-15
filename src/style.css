@@ -2,16 +2,22 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #23322a;
-  background: #f6f7f2;
+  color: #21342B;
+  background: #F5F3EC;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --green: #245c3e;
-  --green-dark: #193e2d;
-  --muted: #788078;
-  --orange: #e7a35a;
-  --paper: #fffefa;
+  --green: #214D3A;
+  --green-dark: #163729;
+  --sage: #789477;
+  --sage-soft: #B7C4A8;
+  --cream: #F5F3EC;
+  --sand: #E7D7C4;
+  --gold: #D8AD79;
+  --muted: #707B72;
+  --orange: #D8AD79;
+  --paper: #FFFDF9;
+  --shadow-soft: 0 10px 28px rgba(33, 77, 58, 0.05);
 }
 
 * { box-sizing: border-box; }
@@ -327,4 +333,277 @@ h2 { margin-bottom: 0; color: var(--green-dark); font-size: 30px; font-weight: 6
   .list-row { flex-direction: column; align-items: flex-start; }
   .dash-inline-water { flex-direction: column; }
   .dash-inline-water input { max-width: 100%; }
+}
+
+
+/* === Cozy Lifestyle Evolution & Avatar Studio === */
+.panel-card, .entry-card {
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.panel-card:hover, .entry-card:hover {
+  box-shadow: 0 14px 34px rgba(33, 77, 58, 0.08);
+}
+
+.jump-link {
+  border: 0;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.hero-lifestyle {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+  padding: 36px 0 38px;
+}
+
+.hero-daily-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mini-stat-pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid #E6E2D6;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mini-stat-pill strong {
+  color: var(--green);
+}
+
+.hero-avatar-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px 14px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 35%, #FFFDF9 0%, #EFE9DC 65%, #E7D7C4 100%);
+  border: 1px solid #E5DDD0;
+  box-shadow: var(--shadow-soft);
+}
+
+.avatar-bubble {
+  max-width: 280px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid #E5DDD0;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(33, 77, 58, 0.06);
+  margin-bottom: 4px;
+}
+
+.hero-avatar-frame {
+  width: 220px;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === Avatar SVG Animations === */
+.avatar-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.avatar-svg-large {
+  max-height: 410px;
+}
+.avatar-body-group {
+  transform-origin: 130px 260px;
+  animation: avatar-breathe 4.2s ease-in-out infinite;
+}
+.avatar-eyes {
+  transform-origin: 130px 106px;
+  animation: avatar-blink 5.5s ease-in-out infinite;
+}
+.avatar-svg.pose-celebrate .avatar-body-group {
+  animation: avatar-celebrate 0.9s ease-in-out infinite;
+}
+.avatar-svg.pose-relax .avatar-head-group {
+  transform-origin: 130px 140px;
+  transform: rotate(-2.5deg);
+}
+
+@keyframes avatar-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.008); }
+}
+
+@keyframes avatar-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.08); }
+}
+
+@keyframes avatar-celebrate {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* === Sims-style Avatar Studio === */
+.avatar-studio-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.avatar-stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-stage-backdrop {
+  width: 100%;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 40%, #FFFDF9 0%, #F1EDE2 62%, #E7D7C4 100%);
+  border: 1px solid #E7DFD2;
+  padding: 12px;
+}
+
+.pose-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.reaction-toggle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.avatar-controls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.editor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ECE8DC;
+}
+
+.editor-scroll-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.editor-group h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--green);
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.swatch-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #FFFDF9;
+  box-shadow: 0 0 0 1px #D3CDC0;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.swatch-btn:hover {
+  transform: scale(1.08);
+}
+.swatch-btn.active {
+  box-shadow: 0 0 0 2.5px var(--green);
+  transform: scale(1.08);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 8px;
+}
+
+.choice-card {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #E5E1D5;
+  background: #FAF8F2;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all .16s ease;
+}
+.choice-card:hover:not(:disabled) {
+  border-color: var(--sage);
+  background: #F0F3EC;
+}
+.choice-card.active {
+  border-color: var(--green);
+  background: #E8EFE6;
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.choice-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.choice-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+.choice-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+.choice-lock {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9A6D30;
+}
+
+.editor-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #ECE8DC;
+}
+
+@media (max-width: 860px) {
+  .hero-lifestyle, .avatar-studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-avatar-stage {
+    order: -1;
+  }
+  .avatar-stage-backdrop {
+    min-height: 310px;
+  }
 }

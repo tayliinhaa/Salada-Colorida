@@ -7,6 +7,13 @@ import {
   toLocalDateString,
 } from '../utils/calculations.js';
 import { escapeHtml, formatDateBR, showToast, WEEKDAYS } from '../utils/dom.js';
+import { renderAvatarSvg } from './avatarRenderer.js';
+
+function getGreeting(hour) {
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
 
 const CATEGORY_LABELS = {
   treino: 'Movimento & treino',
@@ -70,28 +77,54 @@ export function renderDashboardView(container, navigateTo) {
     );
 
     const firstFreeSlot = agenda.freeSlots[0]?.label || null;
+    const greeting = getGreeting(now.getHours());
+    const userName = store.profile.full_name?.trim();
+    const sleepMin = timeToMinutes(store.profile.sleep_time) ?? 1380;
+    const allDayDone =
+      pendingTasks.length === 0 &&
+      (todaySplits.length === 0 || todayDoneWorkouts >= todaySplits.length) &&
+      store.tasks.length + todaySplits.length > 0;
+
+    let avatarPose = store.avatarReaction?.pose || 'idle';
+    if (avatarPose === 'idle') {
+      if (nowMin >= sleepMin || now.getHours() >= 22) {
+        avatarPose = 'relax';
+      } else if (allDayDone) {
+        avatarPose = 'celebrate';
+      }
+    }
+
+    const welcomingMsg =
+      store.avatarReaction?.message ||
+      (allDayDone
+        ? 'Suas atividades de hoje estão em dia. Aproveite para descansar com leveza.'
+        : 'Um passo de cada vez, no seu tempo. O importante é cuidar de você com acolhimento.');
 
     container.innerHTML = `
-      <section class="hero">
+      <section class="hero-lifestyle">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span>PEQUENOS PASSOS, GRANDES MUDANÇAS</p>
-          <h1>Cuide de você,<br /><span>no seu ritmo.</span></h1>
-          <p class="hero-description">
-            Um espaço integrado para acompanhar sua hidratação, alimentação, treinos,
-            estudos e rotina diária com leveza.
-          </p>
+          <p class="eyebrow"><span class="eyebrow-line"></span>SEU ESPAÇO, SEU JEITO.</p>
+          <h1>${greeting}${userName ? `, <span>${escapeHtml(userName)}</span>` : ', <span>no seu ritmo</span>'}.</h1>
+          <p class="hero-description">${escapeHtml(welcomingMsg)}</p>
+
+          <div class="hero-daily-pills">
+            <span class="mini-stat-pill">Água: <strong>${water.todayMl}/${water.goalMl} ml</strong></span>
+            <span class="mini-stat-pill">Calorias: <strong>${Math.round(mealTotals.calories)} kcal</strong></span>
+            <span class="mini-stat-pill">Tarefas pendentes: <strong>${pendingTasks.length}</strong></span>
+          </div>
+
           <div class="hero-actions">
-            <a class="jump-link" href="#registrar">+ Registrar um hábito</a>
-            <button type="button" class="btn-secondary" data-nav="routine">Ver agenda completa</button>
+            <button type="button" class="jump-link" data-nav="avatar">Personalizar meu personagem</button>
+            <a class="btn-secondary" href="#registrar">+ Registrar um hábito</a>
+            <button type="button" class="btn-ghost" data-nav="routine">Ver agenda</button>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-sun"></div>
-          <div class="art-leaf art-leaf-one"></div>
-          <div class="art-leaf art-leaf-two"></div>
-          <div class="art-leaf art-leaf-three"></div>
-          <div class="art-ground"></div>
-          <div class="art-caption">floresça<br />um dia de cada vez</div>
+
+        <div class="hero-avatar-stage">
+          <div class="avatar-bubble">${escapeHtml(welcomingMsg)}</div>
+          <div class="hero-avatar-frame">
+            ${renderAvatarSvg(store.avatar, { pose: avatarPose, className: 'avatar-svg avatar-svg-home' })}
+          </div>
         </div>
       </section>
 
