@@ -15,6 +15,7 @@ const DEFAULT_PROFILE = {
 
 export const store = {
   user: null,
+  recoveryMode: false,
   loading: false,
   error: null,
   profile: { ...DEFAULT_PROFILE },
@@ -68,7 +69,10 @@ export const store = {
     }
     if (onAuthChange) onAuthChange(this.user);
 
-    supabase.auth.onAuthStateChange(async (_event, session) => {
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        this.recoveryMode = true;
+      }
       const prevId = this.user?.id ?? null;
       this.user = session?.user ?? null;
       if (this.user && this.user.id !== prevId) {
@@ -87,11 +91,15 @@ export const store = {
       options: { data: { display_name: displayName || '' } },
     });
     if (error) throw error;
-    if (data.session?.user && displayName) {
-      await supabase.from('user_profiles').upsert({
-        user_id: data.session.user.id,
-        display_name: displayName,
-      });
+    if (data.session?.user) {
+      this.user = data.session.user;
+      if (displayName) {
+        await supabase.from('user_profiles').upsert({
+          user_id: data.session.user.id,
+          display_name: displayName,
+        });
+      }
+      await this.loadAll();
     }
     return data;
   },
@@ -99,7 +107,22 @@ export const store = {
   async signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    this.recoveryMode = false;
     return data;
+  },
+
+  async resetPassword(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+    if (error) throw error;
+  },
+
+  async updatePassword(newPassword) {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    this.recoveryMode = false;
+    this.notify();
   },
 
   async signOut() {

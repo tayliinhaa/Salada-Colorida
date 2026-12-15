@@ -1,6 +1,10 @@
 import './style.css';
 import { store } from './state/store.js';
-import { renderAuthGate, renderTopbarUser } from './components/authView.js';
+import {
+  renderAuthGate,
+  renderPasswordUpdateView,
+  renderTopbarUser,
+} from './components/authView.js';
 import { renderDashboardView } from './components/dashboardView.js';
 import { renderHydrationView } from './components/hydrationView.js';
 import { renderNutritionView } from './components/nutritionView.js';
@@ -49,6 +53,12 @@ function renderCurrentView() {
   if (!store.user) {
     mainNav.hidden = true;
     renderAuthGate(appRoot);
+    return;
+  }
+
+  if (store.recoveryMode) {
+    mainNav.hidden = true;
+    renderPasswordUpdateView(appRoot);
     return;
   }
 
