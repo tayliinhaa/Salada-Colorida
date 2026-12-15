@@ -5,99 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Uma rotina mais leve e saudável, um hábito de cada vez."
+      content="Salada Colorida — assistente pessoal de rotina saudável, hidratação, alimentação, academia, estudos e tarefas."
     />
     <meta name="theme-color" content="#f6f7f2" />
-    <title>Salada Colorida — sua rotina com mais equilíbrio</title>
+    <title>Salada Colorida — assistente pessoal de rotina e bem-estar</title>
   </head>
   <body>
     <div class="page-shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Salada Colorida, início">
+        <a class="brand" href="#dashboard" aria-label="Salada Colorida, início">
           <span class="brand-mark" aria-hidden="true">s</span>
           <span>salada<span class="brand-light">colorida</span></span>
         </a>
-        <span class="topbar-note"><span class="online-dot"></span> seu espaço de bem-estar</span>
+        <div id="topbar-user-slot">
+          <span class="topbar-note"><span class="online-dot"></span> seu espaço de bem-estar</span>
+        </div>
       </header>
 
-      <main>
-        <section class="hero">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-line"></span> PEQUENOS PASSOS, GRANDES MUDANÇAS</p>
-            <h1>Cuide de você,<br /><span>no seu ritmo.</span></h1>
-            <p class="hero-description">
-              Um cantinho para acompanhar seus treinos, refeições e tudo que faz
-              bem no seu dia.
-            </p>
-            <a class="jump-link" href="#registrar">+ Registrar um hábito</a>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="art-sun"></div>
-            <div class="art-leaf art-leaf-one"></div>
-            <div class="art-leaf art-leaf-two"></div>
-            <div class="art-leaf art-leaf-three"></div>
-            <div class="art-ground"></div>
-            <div class="art-caption">floresça<br />um dia de cada vez</div>
-          </div>
-        </section>
+      <nav id="main-nav" class="main-nav" aria-label="Navegação principal" hidden>
+        <button type="button" class="nav-pill active" data-route="dashboard">Início</button>
+        <button type="button" class="nav-pill" data-route="hydration">Minha hidratação</button>
+        <button type="button" class="nav-pill" data-route="nutrition">Alimentação</button>
+        <button type="button" class="nav-pill" data-route="workout">Academia</button>
+        <button type="button" class="nav-pill" data-route="routine">Rotina & Agenda</button>
+        <button type="button" class="nav-pill" data-route="studies">Faculdade & Estudos</button>
+      </nav>
 
-        <section class="entries-section" aria-labelledby="entries-heading">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">SUA JORNADA</p>
-              <h2 id="entries-heading">Um dia de cada vez <span>✳</span></h2>
-            </div>
-            <span id="entry-count" class="entry-count">carregando...</span>
-          </div>
-
-          <div id="status-message" class="status-message" role="status" aria-live="polite">
-            Buscando seus registros...
-          </div>
-          <div id="entries-list" class="entries-grid" aria-live="polite"></div>
-        </section>
-
-        <section id="registrar" class="form-section" aria-labelledby="form-heading">
-          <div class="form-intro">
-            <p class="eyebrow">MAIS UM PASSO SEU</p>
-            <h2 id="form-heading">O que fez bem<br />para você hoje?</h2>
-            <p>Registre uma escolha saudável. Cada pequena conquista conta.</p>
-            <div class="form-doodle" aria-hidden="true">✳</div>
-          </div>
-          <form id="entry-form" class="entry-form">
-            <label for="category">Categoria</label>
-            <select id="category" name="category" required>
-              <option value="treino">Movimento & treino</option>
-              <option value="alimentacao">Alimentação</option>
-              <option value="bem-estar">Bem-estar</option>
-            </select>
-
-            <label for="title">Seu hábito</label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              maxlength="100"
-              placeholder="Ex.: Caminhei por 30 minutos"
-              required
-            />
-
-            <label for="notes">Um detalhe (opcional)</label>
-            <textarea
-              id="notes"
-              name="notes"
-              rows="3"
-              maxlength="280"
-              placeholder="Como você se sentiu?"
-            ></textarea>
-
-            <button id="submit-button" type="submit">Guardar meu registro <span>→</span></button>
-            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-      </main>
+      <main id="app-root"></main>
 
       <footer class="footer">
-        <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">s</span><span>salada<span class="brand-light">colorida</span></span></a>
+        <a class="brand footer-brand" href="#dashboard">
+          <span class="brand-mark" aria-hidden="true">s</span>
+          <span>salada<span class="brand-light">colorida</span></span>
+        </a>
         <p>Feito com carinho para uma vida mais leve.</p>
         <span>cultive o seu bem-estar <span class="footer-heart">♥</span></span>
       </footer>

@@ -1,106 +1,113 @@
 import './style.css';
-import { supabase } from './supabaseClient.js';
+import { store } from './state/store.js';
+import { renderAuthGate, renderTopbarUser } from './components/authView.js';
+import { renderDashboardView } from './components/dashboardView.js';
+import { renderHydrationView } from './components/hydrationView.js';
+import { renderNutritionView } from './components/nutritionView.js';
+import { renderWorkoutView } from './components/workoutView.js';
+import { renderRoutineView } from './components/routineView.js';
+import { renderStudiesView } from './components/studiesView.js';
+import { timeToMinutes } from './utils/calculations.js';
+import { showToast } from './utils/dom.js';
 
-const form = document.querySelector('#entry-form');
-const list = document.querySelector('#entries-list');
-const statusMessage = document.querySelector('#status-message');
-const entryCount = document.querySelector('#entry-count');
-const submitButton = document.querySelector('#submit-button');
-const feedback = document.querySelector('#form-feedback');
+const appRoot = document.getElementById('app-root');
+const mainNav = document.getElementById('main-nav');
+const topbarUserSlot = document.getElementById('topbar-user-slot');
 
-const categoryLabels = {
-  treino: 'Movimento & treino',
-  alimentacao: 'Alimentação',
-  'bem-estar': 'Bem-estar',
+const ROUTES = {
+  dashboard: renderDashboardView,
+  hydration: renderHydrationView,
+  nutrition: renderNutritionView,
+  workout: renderWorkoutView,
+  routine: renderRoutineView,
+  studies: renderStudiesView,
 };
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  day: 'numeric',
-  month: 'long',
-});
+let currentRoute = 'dashboard';
+let lastReminderAt = 0;
 
-function renderEntries(entries) {
-  list.replaceChildren();
-  entryCount.textContent = `${entries.length} ${entries.length === 1 ? 'registro' : 'registros'}`;
+function navigateTo(route) {
+  if (!ROUTES[route]) route = 'dashboard';
+  currentRoute = route;
+  if (window.location.hash !== `#${route}`) {
+    history.replaceState(null, '', `#${route}`);
+  }
+  updateNavActive();
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-  if (entries.length === 0) {
-    statusMessage.textContent = 'Ainda não há registros. Que tal começar hoje?';
-    statusMessage.hidden = false;
+function updateNavActive() {
+  mainNav.querySelectorAll('[data-route]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.route === currentRoute);
+  });
+}
+
+function renderCurrentView() {
+  renderTopbarUser(topbarUserSlot);
+
+  if (!store.user) {
+    mainNav.hidden = true;
+    renderAuthGate(appRoot);
     return;
   }
 
-  statusMessage.hidden = true;
-  for (const entry of entries) {
-    const card = document.createElement('article');
-    card.className = 'entry-card';
+  mainNav.hidden = false;
+  updateNavActive();
 
-    const top = document.createElement('div');
-    top.className = 'entry-card-top';
-    const category = document.createElement('span');
-    category.className = `category-pill category-${entry.category}`;
-    category.textContent = categoryLabels[entry.category] ?? 'Bem-estar';
-    const date = document.createElement('time');
-    date.dateTime = entry.created_at;
-    date.textContent = dateFormatter.format(new Date(entry.created_at));
-    top.append(category, date);
+  if (store.loading && store.routineEntries.length === 0 && store.waterLogs.length === 0) {
+    appRoot.innerHTML = `<div class="loading-box">Carregando seus dados...</div>`;
+    return;
+  }
 
-    const title = document.createElement('h3');
-    title.textContent = entry.title;
-    card.append(top, title);
+  if (store.error) {
+    appRoot.innerHTML = `<div class="alert-box alert-danger">Erro ao sincronizar: ${store.error}</div>`;
+    return;
+  }
 
-    if (entry.notes) {
-      const notes = document.createElement('p');
-      notes.textContent = entry.notes;
-      card.append(notes);
+  const renderer = ROUTES[currentRoute] || renderDashboardView;
+  renderer(appRoot, navigateTo);
+}
+
+mainNav.querySelectorAll('[data-route]').forEach((btn) => {
+  btn.addEventListener('click', () => navigateTo(btn.dataset.route));
+});
+
+// Water reminder loop respecting wake_time and sleep_time
+setInterval(() => {
+  if (!store.user || !store.profile.water_reminder_enabled) return;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const wakeMin = timeToMinutes(store.profile.wake_time) ?? 420;
+  const sleepMin = timeToMinutes(store.profile.sleep_time) ?? 1380;
+
+  const isAwake =
+    wakeMin <= sleepMin
+      ? nowMin >= wakeMin && nowMin <= sleepMin
+      : nowMin >= wakeMin || nowMin <= sleepMin;
+  if (!isAwake) return;
+
+  const intervalMs = Number(store.profile.water_reminder_interval_min || 60) * 60 * 1000;
+  if (Date.now() - lastReminderAt >= intervalMs) {
+    lastReminderAt = Date.now();
+    showToast('Lembrete de hidratação: que tal beber um pouco de água?');
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Salada Colorida — Hidratação', {
+        body: 'Hora de fazer uma pausa e beber água no seu ritmo.',
+      });
     }
-
-    list.append(card);
   }
+}, 30000);
+
+const initialHash = window.location.hash.replace('#', '');
+if (ROUTES[initialHash]) {
+  currentRoute = initialHash;
 }
 
-async function loadEntries() {
-  statusMessage.hidden = false;
-  statusMessage.textContent = 'Buscando seus registros...';
-  const { data, error } = await supabase
-    .from('routine_entries')
-    .select('id, category, title, notes, created_at')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    statusMessage.textContent = `Não foi possível carregar os registros: ${error.message}`;
-    entryCount.textContent = 'indisponível';
-    return;
-  }
-
-  renderEntries(data);
-}
-
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  feedback.textContent = '';
-  submitButton.disabled = true;
-  submitButton.textContent = 'Salvando...';
-
-  const formData = new FormData(form);
-  const entry = {
-    category: formData.get('category'),
-    title: formData.get('title').trim(),
-    notes: formData.get('notes').trim() || null,
-  };
-  const { error } = await supabase.from('routine_entries').insert(entry);
-
-  if (error) {
-    feedback.textContent = `Não foi possível salvar: ${error.message}`;
-    feedback.className = 'form-feedback form-error';
-  } else {
-    form.reset();
-    feedback.textContent = 'Registro salvo. Muito bem por cuidar de você!';
-    feedback.className = 'form-feedback form-success';
-    await loadEntries();
-  }
-
-  submitButton.disabled = false;
-  submitButton.innerHTML = 'Guardar meu registro <span>→</span>';
+store.subscribe(() => {
+  renderCurrentView();
 });
 
-loadEntries();
+store.initAuth(() => {
+  renderCurrentView();
+});
