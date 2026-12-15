@@ -1,10 +1,5 @@
 import './style.css';
 import { store } from './state/store.js';
-import {
-  renderAuthGate,
-  renderPasswordUpdateView,
-  renderTopbarUser,
-} from './components/authView.js';
 import { renderDashboardView } from './components/dashboardView.js';
 import { renderHydrationView } from './components/hydrationView.js';
 import { renderNutritionView } from './components/nutritionView.js';
@@ -12,7 +7,7 @@ import { renderWorkoutView } from './components/workoutView.js';
 import { renderRoutineView } from './components/routineView.js';
 import { renderStudiesView } from './components/studiesView.js';
 import { timeToMinutes } from './utils/calculations.js';
-import { showToast } from './utils/dom.js';
+import { escapeHtml, showToast } from './utils/dom.js';
 
 const appRoot = document.getElementById('app-root');
 const mainNav = document.getElementById('main-nav');
@@ -47,33 +42,18 @@ function updateNavActive() {
   });
 }
 
+function renderTopbarNote() {
+  if (!topbarUserSlot) return;
+  const label = store.profile.full_name
+    ? `Olá, ${escapeHtml(store.profile.full_name)}`
+    : 'seu espaço de bem-estar';
+  topbarUserSlot.innerHTML = `<span class="topbar-note"><span class="online-dot"></span> ${label}</span>`;
+}
+
 function renderCurrentView() {
-  renderTopbarUser(topbarUserSlot);
-
-  if (!store.user) {
-    mainNav.hidden = true;
-    renderAuthGate(appRoot);
-    return;
-  }
-
-  if (store.recoveryMode) {
-    mainNav.hidden = true;
-    renderPasswordUpdateView(appRoot);
-    return;
-  }
-
+  renderTopbarNote();
   mainNav.hidden = false;
   updateNavActive();
-
-  if (store.loading && store.routineEntries.length === 0 && store.waterLogs.length === 0) {
-    appRoot.innerHTML = `<div class="loading-box">Carregando seus dados...</div>`;
-    return;
-  }
-
-  if (store.error) {
-    appRoot.innerHTML = `<div class="alert-box alert-danger">Erro ao sincronizar: ${store.error}</div>`;
-    return;
-  }
 
   const renderer = ROUTES[currentRoute] || renderDashboardView;
   renderer(appRoot, navigateTo);
@@ -85,7 +65,7 @@ mainNav.querySelectorAll('[data-route]').forEach((btn) => {
 
 // Water reminder loop respecting wake_time and sleep_time
 setInterval(() => {
-  if (!store.user || !store.profile.water_reminder_enabled) return;
+  if (!store.profile.water_reminder_enabled) return;
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const wakeMin = timeToMinutes(store.profile.wake_time) ?? 420;
@@ -118,6 +98,4 @@ store.subscribe(() => {
   renderCurrentView();
 });
 
-store.initAuth(() => {
-  renderCurrentView();
-});
+store.initLocal();
